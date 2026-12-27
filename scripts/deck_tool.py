@@ -602,6 +602,50 @@ def cmd_check(pptx_path, plan_path, render_report_path, out_path):
         print(json.dumps({"deviations": deviations, "ok": ok}, ensure_ascii=False, indent=2))
 
 
+# --------------------------------------------------------------------------- #
+# extract
+# --------------------------------------------------------------------------- #
+def cmd_extract(path, json_out):
+    """Dump an existing deck's per-slide content (layout, text, picture count,
+    notes) so the agent can use it as the starting draft for adaptation."""
+    if not HAVE_PPTX:
+        print("ERROR: python-pptx not installed. Run: pip install python-pptx", file=sys.stderr)
+        sys.exit(2)
+    prs = Presentation(path)
+    slides = []
+    for i, slide in enumerate(prs.slides, 1):
+        texts = []
+        pics = 0
+        for sh in slide.shapes:
+            if sh.has_text_frame and sh.text_frame.text.strip():
+                texts.append({"shape_type": str(sh.shape_type), "text": sh.text_frame.text})
+            try:
+                if sh.shape_type == 13 or (hasattr(sh, "image") and sh.image is not None):
+                    pics += 1
+            except Exception:
+                pass
+        notes = ""
+        try:
+            notes = slide.notes_slide.notes_text_frame.text
+        except Exception:
+            pass
+        slides.append({
+            "page": i,
+            "layout": slide.slide_layout.name if slide.slide_layout else "",
+            "texts": texts,
+            "pictures": pics,
+            "notes": notes,
+        })
+    out = {"file": os.path.basename(path), "slide_count": len(slides), "slides": slides}
+    payload = json.dumps(out, ensure_ascii=False, indent=2)
+    if json_out:
+        with open(json_out, "w", encoding="utf-8") as f:
+            f.write(payload)
+        print(json_out)
+    else:
+        print(payload)
+
+
 def main():
     p = argparse.ArgumentParser(description="Template-faithful academic slide tool")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -626,6 +670,10 @@ def main():
     d.add_argument("render_report")
     d.add_argument("--out", dest="out_path")
 
+    e = sub.add_parser("extract")
+    e.add_argument("pptx")
+    e.add_argument("--json", dest="json_out")
+
     args = p.parse_args()
     if args.cmd == "inspect":
         cmd_inspect(args.template, args.json_out)
@@ -635,6 +683,8 @@ def main():
         cmd_render(args.pptx, args.out_dir)
     elif args.cmd == "check":
         cmd_check(args.pptx, args.page_plan, args.render_report, args.out_path)
+    elif args.cmd == "extract":
+        cmd_extract(args.pptx, args.json_out)
 
 
 if __name__ == "__main__":
