@@ -29,5 +29,13 @@
     "render_report": "output/preview/render_report.json",
     "deviations": "output/deviations.json"
   },
+  "coverage": {
+    "paper_mainline": {"done": true, "where": "main_line.json + page_plan.json"},
+    "page_structure": {"done": true, "where": "presentation.page_structure"},
+    "figure_citation": {"done": true, "where": "evidence_mapping"},
+    "narration_logic": {"done": true, "where": "page_plan.speaker_notes"},
+    "template_constraint": {"done": true, "where": "presentation.template"},
+    "render_export": {"done": true, "where": "render_and_version"}
+  },
   "uncertainty": ["示例：无不确定项"]
 }
