@@ -485,6 +485,10 @@ def cmd_build(template_path, plan_path, figures_dir, out_path):
         "layout_log": layout_log,
         "figures_used": used_figures,
     }
+    log_path = os.path.splitext(out_path)[0] + ".layout_log.json"
+    with open(log_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    summary["layout_log_path"] = log_path
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
