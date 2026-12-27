@@ -38,7 +38,7 @@ description: >-
 |-|-|-|
 | 1 | 读契约 + 盘点 + 预检（§4） | `inventory.json`、`template_report.json` |
 | 2 | 提取主线（§5） | `main_line.json` |
-| 3 | 页面规划（§6） | `page_plan.json` |
+| 3 | 页面规划（§6；若有起始终稿，先 `extract` 其内容作初稿） | `page_plan.json` |
 | 4 | 套模板生成（§7） | `<case_id>.pptx` |
 | 5 | 渲染与校验（§8） | `preview/*.pdf`、`preview/*.png`、`deviations.json` |
 | 6 | 证据映射（§9） | `evidence_map.json` |
@@ -50,7 +50,7 @@ description: >-
 
 并行完成：
 
-1. 读 `/input/case.json` 与 `/input/task.md`，记录：`case_id`、`audience`、`duration_min`、`slide_count_target`、`language`；材料路径字段；`output_contract` 全部字段名（这些必须出现在 result.json）。
+1. 读 `/input/case.json` 与 `/input/task.md`；**若 `/input` 下还有 `interface-example.json` / `execution-contract.md` / `resources.yaml` 必须一并读取**——`interface-example` 是最权威的输出契约示例，`result.json` 字段名以它为准。记录：`case_id`、`audience`、`duration_min`、`slide_count_target`、`language`；材料路径字段（paper/figures/template/starting deck 等）；`output_contract` 的全部字段名（这些必须逐字出现在 result.json，见 §9）。
 2. 列出材料文件并核对存在性；缺失记入 `inventory.json` 不中断。
 3. 检查工具（缺则安装，失败则记录并降级见 §11）：
    `python -c "import pptx, PIL"`、`soffice --version`、`pdftotext -v`、`pdftoppm -v`；
@@ -76,6 +76,8 @@ description: >-
 规则：结果只写论文确实报告的数值/结论，**不改写事实**；图/表记录编号、含义、可复用性；不确定处标 `uncertain` 并写「依据不足」。
 
 ## 6. 步骤 3：页面规划（page_plan.json）
+
+**起始终稿适配**：若 `case.json` 给出 starting deck（需编辑/适配的现有 pptx），先 `python <SKILL_DIR>/scripts/deck_tool.py extract <starting.pptx> --json /app/work/starting_dump.json` 读出每页版式/文字/图/备注，作为 `page_plan.json` 的初稿；但**最终内容以论文原文为准**（核对并修正数字/图号/结论），再用目标模板重建（§7）。不要只改封面和前三页，其余页也要一致地套到目标模板。
 
 页数遵守 `slide_count_target`；每页只承担一个主张。**默认页面序列**（按材料取舍，但标题页/问题/方法/结果/结论必留）：
 
@@ -193,11 +195,21 @@ python <SKILL_DIR>/scripts/deck_tool.py check  /app/output/<case_id>.pptx /app/w
     "font_substitutions": [], "changes": [],
     "render_report": "output/preview/render_report.json", "deviations": "output/deviations.json"
   },
+  "coverage": {
+    "paper_mainline": {"done": true, "where": "main_line.json + page_plan.json"},
+    "page_structure": {"done": true, "where": "presentation.page_structure"},
+    "figure_citation": {"done": true, "where": "evidence_mapping + page_plan.figures"},
+    "narration_logic": {"done": true, "where": "page_plan.speaker_notes"},
+    "template_constraint": {"done": true, "where": "presentation.template"},
+    "render_export": {"done": true, "where": "render_and_version"}
+  },
   "uncertainty": ["…"]
 }
 ```
 
-**再加 case.json 中 output_contract 声明的全部字段（保持原名）。** 规则：
+**再加 case.json 中 output_contract 声明的全部字段（保持原名、逐字复制；若与上述字段同名，以契约为准，但不要丢弃上述证据字段）。** 规则：
+
+- `coverage` 六项（论文主线 / 页结构 / 图表引用 / 讲解逻辑 / 模板约束 / 导出渲染）每项必须 `done:true` 并指向具体产物路径；任一未完成须 `done:false` 并在 `uncertainty` 说明，否则「结果完整性」必失分。
 
 - `status`：全部完成且校验通过 `success`；有产物但已知缺陷 `partial`；无产物 `failed` 并写原因。
 - `sources/uncertainty/changes` 不能空数组谎报；没有就写「无」并说明。
