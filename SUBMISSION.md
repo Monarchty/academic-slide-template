@@ -11,10 +11,10 @@
 本作品是一个可被 Agent 调用的 Skill（`SKILL.md` + 两个 Python 脚本 + 规范文档）。核心设计是把「思考」与「机械」分离：
 
 1. **主线提取**（Agent）：从论文提取研究问题—方法—结果—限制，形成页级主张，每条带证据定位（章节/图/表/页码 + 原文短引）。
-2. **页面规划**（Agent）：按页型（标题/小节/内容/两栏/图文/结论/引用）产出结构化 `page_plan.json`。
+2. **页面规划**（Agent）：按页型（标题/小节/内容/两栏/图文/结论/引用）产出结构化 `page_plan.json`；若有起始终稿，先 `extract` 读出其每页内容作为初稿，再按论文核对修正。
 3. **模板保真套用**（脚本 `deck_tool.py build`）：打开真实模板，按占位符角色指纹匹配版式、就地编辑占位符，继承母版/版式的主题字体与主题色；图片按容器等比缩放居中；讲稿与证据写入备注。
 4. **渲染与校验**（脚本 `render`/`check`）：LibreOffice 导出 PDF、pdftoppm 导出 PNG，交叉核对页数、图存在性与文本溢出，产出 `deviations.json`。
-5. **契约自检**（脚本 `verify_contract.py`）：确认 `result.json` 含 `case_id` 与 case 声明输出契约的全部字段，以及 status/sources/uncertainty/changes。
+5. **契约自检**（脚本 `verify_contract.py`）：确认 `result.json` 含 `case_id` 与 case 声明输出契约的全部字段，以及 status/sources/uncertainty/changes；`result.json` 另带 `coverage` 字段，把六类要素逐项映射到具体产物。
 
 关键流程、输入输出、适用条件、失败处理与自检方法见 `SKILL.md`、`USAGE.md` 与 `docs/TEMPLATE_AND_EXPORT.md`；`examples/` 内为**示意**输入输出，不冒充正式案例结果。
 
@@ -27,5 +27,8 @@
 - **图表不变形、编号不漂移**：等比缩放居中、图号连续并与正文引用一致；每个 figure 必须有来源定位。
 - **整册一致性**：同页型同版式，页脚/页码/标题位置/留白统一；批量处理后运行 `check` 校验文件完整性与导出结果。
 - **可核验**：`page_plan.json` + `evidence_map.json` + `deviations.json` + `render_report.json` 组成可独立复跑的记录链。
+- **起始终稿适配**：不只修封面和前三页——`extract` 读出旧稿全部页面内容，再整册一致地重建到目标模板，规避「其余页面仍是旧模板」这一典型失败。
 
-以上改进由脚本机械执行而非口头自述：任何案例都可按 `inspect → build → render → check → verify_contract` 五步复现并逐页核对。与基础 Agent 的公平对照由平台在 3 个固定案例上统一运行，本作品不在提交材料中预制答案或测评结果。
+以上改进由脚本机械执行而非口头自述：任何案例都可按 `inspect → extract → build → render → check → verify_contract` 六步复现并逐页核对。与基础 Agent 的公平对照由平台在 3 个固定案例上统一运行，本作品不在提交材料中预制答案或测评结果。
+
+**方法边界**：本方案解决的是「结构完整、版式规范、证据可溯、可导出复核」的模板适配问题，不解决需要专业判断的科研结论取舍；当模板缺版式、字体缺失、图源失效或导出失败时，以显式降级与记录代替静默失败——这些边界均写入 `SKILL.md` 异常处理表。
