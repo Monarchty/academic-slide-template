@@ -210,6 +210,7 @@ python <SKILL_DIR>/scripts/deck_tool.py check  /app/output/<case_id>.pptx /app/w
 **再加 case.json 中 output_contract 声明的全部字段（保持原名、逐字复制；若与上述字段同名，以契约为准，但不要丢弃上述证据字段）。** 规则：
 
 - `coverage` 六项（论文主线 / 页结构 / 图表引用 / 讲解逻辑 / 模板约束 / 导出渲染）每项必须 `done:true` 并指向具体产物路径；任一未完成须 `done:false` 并在 `uncertainty` 说明，否则「结果完整性」必失分。
+- `presentation.template.layouts_used` 逐页列出实际选用的版式名，并指向 build 自动落盘的 `<case_id>.layout_log.json`——这是「母版/版式真实继承」的可核验证据。
 
 - `status`：全部完成且校验通过 `success`；有产物但已知缺陷 `partial`；无产物 `failed` 并写原因。
 - `sources/uncertainty/changes` 不能空数组谎报；没有就写「无」并说明。
