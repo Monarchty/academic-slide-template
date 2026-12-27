@@ -1,0 +1,33 @@
+{
+  "_note": "示意输出示例（example only）。正式案例结果由平台运行时生成；本文件只说明 result.json 的推荐结构，不冒充正式案例结果。",
+  "case_id": "demo-case",
+  "status": "success",
+  "presentation": {
+    "pptx": "output/demo.pptx",
+    "pdf": "output/preview/demo.pdf",
+    "previews": ["output/preview/slide-1.png"],
+    "page_structure": [
+      {"page": 1, "type": "title", "title": "示例标题", "claims": [], "figures": []},
+      {"page": 2, "type": "content", "title": "研究问题与缺口", "claims": ["问题：X 如何影响 Y"], "figures": []}
+    ],
+    "template": {
+      "template_file": "template.pptx",
+      "layouts_used": [{"page": 1, "layout": "标题幻灯片"}, {"page": 2, "layout": "标题和内容"}],
+      "theme_fonts": {"major": "示例", "minor": "示例"},
+      "theme_colors": []
+    }
+  },
+  "evidence_mapping": [
+    {"page": 1, "title": "示例标题", "sources": [{"type": "title", "locator": "论文首页", "quote": "标题与作者"}]},
+    {"page": 2, "title": "研究问题与缺口", "sources": [{"type": "section", "locator": "§1 Introduction", "quote": "原文短引"}]}
+  ],
+  "render_and_version": {
+    "sources": [{"file": "paper.pdf"}],
+    "exports": [{"file": "output/preview/demo.pdf", "pages": 6}],
+    "font_substitutions": [],
+    "changes": ["示例：按页数目标删去背景页"],
+    "render_report": "output/preview/render_report.json",
+    "deviations": "output/deviations.json"
+  },
+  "uncertainty": ["示例：无不确定项"]
+}
